@@ -2,6 +2,12 @@
 
 The Sales Pipeline Management API is a comprehensive system for managing sales processes, deals, stages, tasks, meetings, files, notes, and activities. This powerful API allows you to build complete CRM workflows and sales automation systems.
 
+<Callout type="info" emoji="💡">
+  **Deal tasks, notes and meetings are shared with the new CRM.** For a workspace on the new CRM, a task, note or meeting you write through these endpoints appears in the CRM screens too (as a CRM task, a CRM note or a Meetings event linked to the deal). Changes and deletes made in the CRM show up here as well. The URLs, request bodies and response keys on this page do not change. Task ids and note ids stay the ones these endpoints return.
+
+  **New deal fields (additive):** a deal now also returns `outcome` (`open`, `won`, `lost` or `abandoned`), `lost_reason_id`, `lost_reason_note` and `lost_at`.
+</Callout>
+
 ## Overview
 
 Sales Pipeline API consists of multiple interconnected modules:
