@@ -6,6 +6,10 @@ The Contact Management API allows you to manage contacts (clients) in your TaskI
   **Resource IDs**: The `{id}` / `{contact}` segment of the contact routes only accepts digits. A non-numeric segment (for example `/contact/foo`) is a `404`.
 </Callout>
 
+<Callout type="info" emoji="💡">
+  **New CRM fields (additive):** a contact now also returns `uuid`, `lifecycle_stage` (`lead`, `customer` and the other stages of your workspace), `email_status` (`unknown`, `valid`, `invalid` or `bounced`) and `owner_id`. A company returns `uuid`, `lifecycle_stage` and `owner_id`. Existing keys are unchanged.
+</Callout>
+
 ## Endpoints Overview
 
 | Method | Endpoint | Description |
@@ -14,6 +18,7 @@ The Contact Management API allows you to manage contacts (clients) in your TaskI
 | `POST` | [`/api/public-v1/contact`](#create-a-contact) | Create a new contact |
 | `GET` | [`/api/public-v1/contact/{id}`](#get-a-specific-contact) | Get a specific contact |
 | `GET` | [`/api/public-v1/contact/find-by-email`](#find-a-contact-by-email) | Find a contact by email address |
+| `GET` | [`/api/public-v1/find-by-code`](#find-a-contact-or-company-by-code) | Find a contact or company by its record code |
 | `PUT` / `PATCH` | [`/api/public-v1/contact/{id}`](#update-a-contact) | Update a contact |
 | `DELETE` | [`/api/public-v1/contact/{id}`](#delete-a-contact) | Delete a contact |
 | `POST` | [`/api/public-v1/contact/bulk-delete`](#bulk-delete-contacts) | Delete multiple contacts |
@@ -776,3 +781,49 @@ Operation errors (for example a plan limit or missing permission) return `422` i
 </Callout>
 
 <BackToTop />
+
+---
+
+## Find a Contact or Company by Code
+
+When record codes are turned on in your workspace (CRM settings), every contact and company can carry a unique `code`, for example the customer number from your accounting system. A code is unique across contacts and companies, and matching ignores upper and lower case. One lookup tells you which record it is.
+
+```http
+GET /api/public-v1/find-by-code?code=CONT(506)
+```
+
+### Request Headers
+```http
+X-Secret-Key: your-secret-key-here
+Content-Type: application/json
+```
+
+### Query Parameters
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `code` | string | Yes | The record code to look up |
+
+### Success Response (200)
+`type` is `contact` or `company`; `data` is the same object the contact or company details endpoint returns.
+
+```json
+{
+  "msg": "Contact Details",
+  "type": "contact",
+  "data": { "id": 506, "first_name": "Alice", "code": "CONT(506)" }
+}
+```
+
+### Error Responses
+| Status | Meaning |
+|--------|---------|
+| `404` | No contact or company has that code |
+| `422` | `code` is missing or empty |
+
+### Setting a code
+`code` is also accepted when you create or update a contact or a company. A code that another record already uses is refused with a validation error.
+
+```bash
+curl -X GET "https://public-api.taskip.net/api/public-v1/find-by-code?code=CONT(506)" \
+  -H "X-Secret-Key: your-secret-key-here"
+```

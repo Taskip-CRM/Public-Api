@@ -2,6 +2,20 @@
 
 The Lead Management API allows you to manage leads in your TaskIP CRM system. You can create, read, update, and delete leads, track lead statuses and sources, manage notes and files, and convert leads into contacts.
 
+<Callout type="info">
+  **Leads are contacts in the new CRM.** When your workspace has moved to the new CRM, every lead is a contact whose lifecycle stage is `lead`, and the endpoints below keep working with the same URLs, request bodies and response keys.
+
+  - **Ids:** a lead that existed before the move keeps its old numeric `id`. A lead created afterwards uses its contact id. Both resolve on every `{id}` / `{lead}` path. The response also carries `contact_uuid`.
+  - **List and details:** `is_converted=0` returns contacts at stage `lead`; `is_converted=1` returns contacts that were leads and have moved on. `converted` is `0` or `1`.
+  - **Create:** the lead is created as a contact (stage `lead`, source `api`). Sending `status_ids` sets the lead status, `source_ids` the source name, `assigned_to` the owner (the first id is used: a contact has one owner) and `company_id` / `company_ids` the primary company (the first is used).
+  - **Convert:** moves the contact on from stage `lead` to `customer` and returns the contact.
+  - **Delete:** the contact is archived and can be restored from the app.
+  - **Notes:** notes are CRM notes linked to the contact. `id` is the CRM note id, `media` is always `null` and `image` is ignored. Notes written before the move keep their text but get new ids.
+  - **Files:** files are the contact's files.
+  - **Send email:** works as before. No lead activity entry is written.
+  - **No more `409`:** the `leads_migrated` / `leads_migrating` answers from earlier versions are gone for these endpoints.
+</Callout>
+
 ## Endpoints Overview
 
 | Method | Endpoint | Description |
